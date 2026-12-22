@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NextHome — Namangan demo</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #6b6b6b;
+      --accent: #1f6feb;
+      --warn: #b45309;
+      --border: #e2e2e2;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #121212;
+        --card: #1e1e1e;
+        --text: #eaeaea;
+        --muted: #9a9a9a;
+        --accent: #6ea8ff;
+        --warn: #f59e0b;
+        --border: #333333;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #eaeaea;
+      --muted: #9a9a9a;
+      --accent: #6ea8ff;
+      --warn: #f59e0b;
+      --border: #333333;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.4;
+    }
+    header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    .demo-banner {
+      margin: 12px 16px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--warn);
+      color: var(--warn);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 16px;
+    }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    select, input {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .count { padding: 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .thumb {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #cfd8e3, #e9eef5);
+      color: #4a5568;
+      font-size: 0.85rem;
+    }
+    .body { padding: 12px; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .title { font-weight: 600; margin: 4px 0; }
+    .price { font-size: 1.1rem; font-weight: 700; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .empty { padding: 24px 16px; color: var(--muted); }
+    footer { padding: 16px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NextHome — Namangan</h1>
+  </header>
+
+  <div class="demo-banner">
+    DEMO. Bu sahifadagi barcha e'lonlar NAMUNAVIY (o'ylab topilgan). Haqiqiy uy, narx yoki egasi emas. Telefon raqamlari ko'rsatilmagan.
+  </div>
+
+  <div class="filters">
+    <div>
+      <label for="deal">Turi</label>
+      <select id="deal">
+        <option value="">Barchasi</option>
+        <option value="RENT">Ijara</option>
+        <option value="SALE">Sotuv</option>
+      </select>
+    </div>
+    <div>
+      <label for="district">Tuman</label>
+      <select id="district">
+        <option value="">Barcha tumanlar</option>
+      </select>
+    </div>
+    <div>
+      <label for="rooms">Xonalar</label>
+      <select id="rooms">
+        <option value="">Barchasi</option>
+        <option value="1">1 xona</option>
+        <option value="2">2 xona</option>
+        <option value="3">3 xona</option>
+        <option value="4">4+ xona</option>
+      </select>
+    </div>
+    <div>
+      <label for="maxPrice">Maksimal narx (USD)</label>
+      <input id="maxPrice" type="number" min="0" step="100" placeholder="masalan 60000">
+    </div>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>Bu filtrlar bo'yicha namunaviy e'lon yo'q.</div>
+
+  <footer>Demo prototip. Haqiqiy e'lonlar va bitimlar uchun bu sahifa ishlatilmaydi.</footer>
+
+  <script>
+    // Barcha ma'lumotlar uydirma (namuna). Haqiqiy manzil yoki egasi emas.
+    const LISTINGS = [
+      { id: 1, deal: "SALE", district: "Namangan shahri", rooms: 3, area: 68, price: 52000, title: "3 xonali kvartira, 5-qavat", publisher: "Namunaviy makler" },
+      { id: 2, deal: "SALE", district: "Namangan shahri", rooms: 2, area: 54, price: 38500, title: "2 xonali kvartira, yangi remont", publisher: "Namunaviy egasi" },
+      { id: 3, deal: "RENT", district: "Namangan shahri", rooms: 1, area: 40, price: 180, title: "1 xonali kvartira, jihozli", publisher: "Namunaviy makler" },
+      { id: 4, deal: "RENT", district: "Namangan shahri", rooms: 2, area: 60, price: 250, title: "2 xonali kvartira, bog'cha yaqin", publisher: "Namunaviy egasi" },
+      { id: 5, deal: "SALE", district: "Chortoq tumani", rooms: 4, area: 110, price: 61000, title: "Hovli bilan 4 xonali uy", publisher: "Namunaviy agentlik vakili" },
+      { id: 6, deal: "SALE", district: "Chust tumani", rooms: 3, area: 75, price: 44000, title: "3 xonali kvartira, bozorga yaqin", publisher: "Namunaviy makler" },
+      { id: 7, deal: "RENT", district: "Pop tumani", rooms: 2, area: 55, price: 150, title: "2 xonali uy, shaharcha markazida", publisher: "Namunaviy egasi" },
+      { id: 8, deal: "SALE", district: "Yangiqo'rg'on tumani", rooms: 3, area: 80, price: 39000, title: "3 xonali uy, hovli bilan", publisher: "Namunaviy egasi" },
+      { id: 9, deal: "SALE", district: "Namangan shahri", rooms: 4, area: 95, price: 89000, title: "4 xonali kvartira, markaz", publisher: "Namunaviy agentlik vakili" },
+      { id: 10, deal: "RENT", district: "Uychi tumani", rooms: 1, area: 35, price: 120, title: "1 xonali kvartira, arzon", publisher: "Namunaviy makler" }
+    ];
+
+    const DISTRICTS = [...new Set(LISTINGS.map(l => l.district))].sort();
+    const el = id => document.getElementById(id);
+
+    DISTRICTS.forEach(d => {
+      const o = document.createElement("option");
+      o.value = d;
+      o.textContent = d;
+      el("district").appendChild(o);
+    });
+
+    function fmtPrice(l) {
+      const n = l.price.toLocaleString("en-US");
+      return l.deal === "RENT" ? `$${n} / oy` : `$${n}`;
+    }
+
+    function render() {
+      const deal = el("deal").value;
+      const district = el("district").value;
+      const rooms = el("rooms").value;
+      const maxPrice = parseFloat(el("maxPrice").value);
+
+      const rows = LISTINGS.filter(l =>
+        (!deal || l.deal === deal) &&
+        (!district || l.district === district) &&
+        (!rooms || (rooms === "4" ? l.rooms >= 4 : l.rooms === Number(rooms))) &&
+        (isNaN(maxPrice) || l.price <= maxPrice)
+      );
+
+      el("count").textContent = `${rows.length} ta namunaviy e'lon`;
+      el("empty").hidden = rows.length > 0;
+
+      const grid = el("grid");
+      grid.innerHTML = "";
+      rows.forEach(l => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="thumb">Rasm o'rni (namuna)</div>
+          <div class="body">
+            <span class="tag">${l.deal === "RENT" ? "Ijara" : "Sotuv"} · NAMUNA</span>
+            <div class="title"></div>
+            <div class="price">${fmtPrice(l)}</div>
+            <div class="meta">${l.district} · ${l.rooms} xona · ${l.area} m²</div>
+            <div class="meta">E'lon beruvchi: ${l.publisher}</div>
+          </div>`;
+        card.querySelector(".title").textContent = l.title;
+        grid.appendChild(card);
+      });
+    }
+
+    ["deal", "district", "rooms", "maxPrice"].forEach(id =>
+      el(id).addEventListener("input", render)
+    );
+    render();
+  </script>
+</body>
+</html>
