@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Davo New Year end card</title><style>
+@font-face{font-family:"Montserrat";src:url(../../assets/fonts/Montserrat-800.woff2);font-weight:800}
+@font-face{font-family:"Montserrat";src:url(../../assets/fonts/Montserrat-900.woff2);font-weight:900}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// End card after the dancing mascots: the four fluffy balls hop up from where they danced, fly together and become
+// the Davo logo (the white cross pops in the middle), then the greeting and the CTA land. Snow keeps falling.
+const W=1080,H=1920,DUR=3.4,cv=document.getElementById('c'),x=cv.getContext('2d');
+const Y='#ffce68',PK='#fb4669',VI='#5e3a9a',G='#01bdac',INK='#1d1430',WH='#ffffff';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),P=(t,a,d)=>cl((t-a)/d),lerp=(a,b,k)=>a+(b-a)*k;
+const out=k=>1-Math.pow(1-k,4),io=k=>k<.5?8*k**4:1-Math.pow(-2*k+2,4)/2;
+function spring(t,f=2.4,z=.5){if(t<=0)return 0;const w=2*Math.PI*f,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))}
+function rnd(i){const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+const bg=new Image();bg.src='endbg.jpg';
+function fluff(cx,cy,r,col,seed,a){x.save();x.globalAlpha=a;const g=x.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r*1.05);g.addColorStop(0,'#fff8');g.addColorStop(.35,col);g.addColorStop(1,col);
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*.94,0,7);x.fill();x.strokeStyle=col;x.lineWidth=r*.05;x.lineCap='round';
+  for(let i=0;i<70;i++){const an=i/70*Math.PI*2+rnd(seed+i)*.1,l=r*(.08+.06*rnd(seed+i+50));x.beginPath();x.moveTo(cx+Math.cos(an)*r*.9,cy+Math.sin(an)*r*.9);x.lineTo(cx+Math.cos(an)*(r*.9+l),cy+Math.sin(an)*(r*.9+l));x.stroke()}x.restore()}
+function txt(s,cx,cy,size,o={}){x.save();x.globalAlpha=o.a??1;x.font=`${o.w??900} ${size}px Montserrat`;x.textAlign='center';x.textBaseline='middle';if(o.stroke){x.lineJoin='round';x.lineWidth=o.stroke;x.strokeStyle=o.sc??'rgba(0,0,0,.5)';x.strokeText(s,cx,cy)}x.fillStyle=o.c??WH;x.fillText(s,cx,cy);x.restore()}
+function draw(t){x.clearRect(0,0,W,H);if(bg.complete)x.drawImage(bg,0,0,W,H);x.fillStyle=`rgba(20,10,30,${.25+.35*out(P(t,0,.8))})`;x.fillRect(0,0,W,H);
+  // snow
+  for(let i=0;i<140;i++){const sx=rnd(i)*W+Math.sin(t*1.3+i)*20,sy=((rnd(i+500)*H+t*(120+rnd(i+9)*140))%H),r=2+rnd(i+77)*5;x.fillStyle=`rgba(255,255,255,${.4+.5*rnd(i+3)})`;x.beginPath();x.arc(sx,sy,r,0,7);x.fill()}
+  // four balls: start in a row (where they danced), hop, then gather into the logo petal seats
+  const LX=540,LY=640,S=300,u=S/131,cols=[[Y,-1,-1],[PK,1,-1],[VI,-1,1],[G,1,1]];
+  const tg=.25,tm=1.05;
+  const ks=out(P(t,.95,.35)),card=spring(t-1.0,2.2,.55);
+  if(t>.95){x.save();x.translate(LX,LY);const s=lerp(.6,1,Math.min(1.05,card));x.scale(s,s);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=50;x.fillStyle=WH;x.beginPath();x.roundRect(-S/2,-S/2,S,S,S*.24);x.fill();x.restore()}
+  cols.forEach(([c,sx,sy],i)=>{const k=io(P(t,tg+i*.04,tm-tg));const x0=240+i*200,y0=1280,hop=Math.sin(Math.min(1,P(t,0,.45))*Math.PI)*-120;
+    const tx=LX+sx*20*u,ty=LY+sy*20*u,px=lerp(x0,tx,k),py=lerp(y0+hop*(1-k),ty,k)-Math.sin(k*Math.PI)*260,r=lerp(95,28.5*u,k);
+    x.save();if(t>.95){x.beginPath();x.roundRect(LX-S/2,LY-S/2,S,S,S*.24);if(k>=1)x.clip()}fluff(px,py,r,c,i*31,1);x.restore()});
+  // cross pops
+  const cr=spring(t-1.25,3,.5);if(t>1.25){x.save();x.translate(LX,LY);x.scale(cr,cr);x.fillStyle=WH;const a=10.5*u,b=29*u;x.fillRect(-a,-b,2*a,2*b);x.fillRect(-b,-a,2*b,2*a);x.restore()}
+  // sparkle burst on the pop
+  if(t>1.25&&t<2.1){const k=P(t,1.25,.85);for(let i=0;i<16;i++){const an=i/16*Math.PI*2,d=lerp(120,360,out(k));x.fillStyle=[Y,PK,VI,G,WH][i%5];x.globalAlpha=1-k;x.beginPath();x.arc(LX+Math.cos(an)*d,LY+Math.sin(an)*d,10*(1-k)+3,0,7);x.fill()}x.globalAlpha=1}
+  const k1=spring(t-1.45,2.2,.6),k2=out(P(t,1.75,.45)),k3=spring(t-2.05,2.2,.6);
+  if(t>1.45){x.save();x.translate(540,1010);const s=lerp(.7,1,Math.min(1.05,k1));x.scale(s,s);txt('Yangi yilingiz',0,0,92,{a:cl(k1*2),stroke:14});txt("sog'-salomat o'tsin!",0,105,82,{a:cl(k1*2),c:Y,stroke:14});x.restore()}
+  txt('Davo Delivery',540,1240,64,{a:k2,w:900,stroke:10});
+  if(t>2.05){x.save();x.translate(540,1400);const s=lerp(.6,1,Math.min(1.05,k3));x.scale(s,s);x.globalAlpha=cl(k3*2);x.fillStyle=PK;x.beginPath();x.roundRect(-330,-62,660,124,62);x.fill();x.restore();txt('Ilovani yuklab oling',540,1404,46,{a:cl(k3*2)})}
+}
+window.ready=(async()=>{await document.fonts.load('900 90px Montserrat');await new Promise(r=>bg.complete?r():bg.onload=r)})();
+window.seek=t=>draw(Math.min(Math.max(t,0),DUR));window.DUR=DUR;
+</script></body></html>
